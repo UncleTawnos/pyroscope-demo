@@ -25,6 +25,7 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/etc/dashboards
     depends_on:
       - pyroscope
     restart: unless-stopped

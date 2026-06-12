@@ -16,7 +16,13 @@ docker compose up -d --build
 |-------------|----------------------------------|-----------------------------------------|
 | Demo app    | http://localhost:8888            | Click buttons to run the profiled pipeline |
 | Pyroscope   | http://localhost:4040            | Native flame-graph UI                   |
-| Grafana     | http://localhost:3000            | Login `admin` / `admin` → Explore → Pyroscope |
+| Grafana     | http://localhost:3000            | Login `admin` / `admin`                 |
+
+Grafana comes pre-provisioned with:
+- the **Pyroscope datasource** (uid `pyroscope`, pointing at `http://pyroscope:4040`), and
+- a **dashboard** "Pyroscope Demo — profile-demo" in the **Pyroscope** folder
+  (Dashboards → Pyroscope), with a time-series panel and a flame-graph panel.
+  Use the **Profile type** dropdown to switch between `wall` and `cpu`.
 
 All ports bind to `0.0.0.0`, so they're reachable from other machines on your
 network (use the host's IP). The demo app uses host port **8888** (8080 was

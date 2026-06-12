@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: 'Pyroscope demo'
+    orgId: 1
+    folder: 'Pyroscope'
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    options:
+      # JSON dashboards live here (mounted from ./grafana/dashboards).
+      path: /etc/dashboards
+      foldersFromFilesStructure: false

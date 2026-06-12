@@ -1,0 +1,156 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "tags": [],
+      "targetBlank": true,
+      "title": "Pyroscope UI",
+      "tooltip": "Open the native Pyroscope UI",
+      "type": "link",
+      "url": "http://localhost:4040"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": { "type": "grafana-pyroscope-datasource", "uid": "pyroscope" },
+      "description": "Total profiled time for the selected profile type, over the dashboard time range.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 25,
+            "gradientMode": "opacity",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": { "group": "A", "mode": "normal" }
+          },
+          "unit": "ns"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "grafana-pyroscope-datasource", "uid": "pyroscope" },
+          "groupBy": [],
+          "labelSelector": "{service_name=\"$service\"}",
+          "profileTypeId": "$profile_type",
+          "queryType": "metrics",
+          "refId": "A"
+        }
+      ],
+      "title": "Profiled time over interval — $service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "grafana-pyroscope-datasource", "uid": "pyroscope" },
+      "description": "Merged flame graph for the selected profile type and service. In WALL mode, sleeping/waiting time appears as the nested call tree (queryDatabase is the widest leaf).",
+      "gridPos": { "h": 18, "w": 24, "x": 0, "y": 8 },
+      "id": 2,
+      "options": {},
+      "targets": [
+        {
+          "datasource": { "type": "grafana-pyroscope-datasource", "uid": "pyroscope" },
+          "groupBy": [],
+          "labelSelector": "{service_name=\"$service\"}",
+          "profileTypeId": "$profile_type",
+          "queryType": "profile",
+          "refId": "A"
+        }
+      ],
+      "title": "Flame graph — $service",
+      "type": "flamegraph"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["pyroscope", "profiling"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "profile-demo", "value": "profile-demo" },
+        "description": "Pyroscope service_name to inspect",
+        "hide": 0,
+        "label": "Service",
+        "name": "service",
+        "options": [
+          { "selected": true, "text": "profile-demo", "value": "profile-demo" }
+        ],
+        "query": "profile-demo",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "wall (wall:wall:nanoseconds:wall:nanoseconds)",
+          "value": "wall:wall:nanoseconds:wall:nanoseconds"
+        },
+        "description": "Which profile type to visualize",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Profile type",
+        "multi": false,
+        "name": "profile_type",
+        "options": [
+          {
+            "selected": true,
+            "text": "wall (wall:wall:nanoseconds:wall:nanoseconds)",
+            "value": "wall:wall:nanoseconds:wall:nanoseconds"
+          },
+          {
+            "selected": false,
+            "text": "cpu (process_cpu:cpu:nanoseconds:cpu:nanoseconds)",
+            "value": "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+          },
+          {
+            "selected": false,
+            "text": "cpu samples (process_cpu:samples:count:cpu:nanoseconds)",
+            "value": "process_cpu:samples:count:cpu:nanoseconds"
+          }
+        ],
+        "query": "wall (wall:wall:nanoseconds:wall:nanoseconds) : wall:wall:nanoseconds:wall:nanoseconds, cpu (process_cpu:cpu:nanoseconds:cpu:nanoseconds) : process_cpu:cpu:nanoseconds:cpu:nanoseconds, cpu samples (process_cpu:samples:count:cpu:nanoseconds) : process_cpu:samples:count:cpu:nanoseconds",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
+  },
+  "time": { "from": "now-30m", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Pyroscope Demo — profile-demo",
+  "uid": "pyroscope-demo",
+  "version": 1,
+  "weekStart": ""
+}
