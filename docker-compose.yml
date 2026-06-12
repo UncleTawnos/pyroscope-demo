@@ -1,0 +1,47 @@
+services:
+  pyroscope:
+    image: grafana/pyroscope:latest
+    container_name: pyroscope
+    ports:
+      - "4040:4040"          # Pyroscope HTTP API + ingest endpoint
+    command:
+      - "server"
+    volumes:
+      - pyroscope-data:/data
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"          # Grafana UI
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=false
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_FEATURE_TOGGLES_ENABLE=flameGraph
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - pyroscope
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    container_name: profile-demo
+    ports:
+      - "8888:8080"          # Demo app web UI (host 8888 -> container 8080)
+    environment:
+      - PYROSCOPE_SERVER_ADDRESS=http://pyroscope:4040
+      - PYROSCOPE_APPLICATION_NAME=profile-demo
+      - HTTP_PORT=8080
+    depends_on:
+      - pyroscope
+    restart: unless-stopped
+
+volumes:
+  pyroscope-data:
+  grafana-data:

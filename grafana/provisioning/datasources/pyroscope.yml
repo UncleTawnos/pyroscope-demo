@@ -1,0 +1,12 @@
+apiVersion: 1
+
+datasources:
+  - name: Pyroscope
+    type: grafana-pyroscope-datasource
+    access: proxy
+    # Reachable from the Grafana container via the compose service name.
+    url: http://pyroscope:4040
+    isDefault: true
+    jsonData:
+      keepCookies: []
+    editable: true
