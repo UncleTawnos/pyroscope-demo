@@ -43,6 +43,25 @@ services:
       - pyroscope
     restart: unless-stopped
 
+  # APP2: same idea as `app`, but profiling is attached via -javaagent (no SDK in code).
+  app2:
+    build: ./app2
+    container_name: profile-demo-app2
+    ports:
+      - "8889:8080"          # APP2 web UI (host 8889 -> container 8080)
+    environment:
+      # Read by the Pyroscope java agent at startup (-javaagent:/opt/pyroscope.jar).
+      - PYROSCOPE_APPLICATION_NAME=profile-demo-app2
+      - PYROSCOPE_SERVER_ADDRESS=http://pyroscope:4040
+      - PYROSCOPE_FORMAT=jfr
+      - PYROSCOPE_PROFILER_EVENT=wall
+      - PYROSCOPE_PROFILING_ENABLED=true
+      - PYROSCOPE_LOG_LEVEL=info
+      - HTTP_PORT=8080
+    depends_on:
+      - pyroscope
+    restart: unless-stopped
+
 volumes:
   pyroscope-data:
   grafana-data:

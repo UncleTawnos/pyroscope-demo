@@ -102,14 +102,17 @@
         "current": { "selected": true, "text": "profile-demo", "value": "profile-demo" },
         "description": "Pyroscope service_name to inspect",
         "hide": 0,
+        "includeAll": false,
         "label": "Service",
+        "multi": false,
         "name": "service",
         "options": [
-          { "selected": true, "text": "profile-demo", "value": "profile-demo" }
+          { "selected": true, "text": "profile-demo", "value": "profile-demo" },
+          { "selected": false, "text": "profile-demo-app2", "value": "profile-demo-app2" }
         ],
-        "query": "profile-demo",
+        "query": "profile-demo, profile-demo-app2",
         "skipUrlSync": false,
-        "type": "textbox"
+        "type": "custom"
       },
       {
         "current": {
@@ -151,6 +154,6 @@
   "timezone": "",
   "title": "Pyroscope Demo — profile-demo",
   "uid": "pyroscope-demo",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }

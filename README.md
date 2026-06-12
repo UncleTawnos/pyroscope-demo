@@ -1,10 +1,14 @@
-# Pyroscope + Grafana + demo app
+# Pyroscope + Grafana + demo apps
 
 A local profiling playground:
 
 - **Pyroscope** — continuous profiling backend (`:4040`)
-- **Grafana** — UI with the Pyroscope datasource pre-provisioned (`:3000`)
-- **profile-demo** — a tiny Java web app that emits profiling data on demand (`:8888`)
+- **Grafana** — UI with the Pyroscope datasource + dashboard pre-provisioned (`:3000`)
+- **profile-demo** (`app/`) — Java web app, profiling started **programmatically** via the SDK (`:8888`)
+- **profile-demo-app2** (`app2/`) — Java web app, profiling attached via **`-javaagent`** (no SDK in code) (`:8889`)
+
+The two apps demonstrate the two ways to integrate the Pyroscope Java client.
+See [Two ways to attach Pyroscope](#two-ways-to-attach-pyroscope) below.
 
 ## Run
 
@@ -14,7 +18,8 @@ docker compose up -d --build
 
 | Service     | URL                              | Notes                                   |
 |-------------|----------------------------------|-----------------------------------------|
-| Demo app    | http://localhost:8888            | Click buttons to run the profiled pipeline |
+| Demo app (SDK) | http://localhost:8888         | `profile-demo` — run the request pipeline |
+| Demo app2 (javaagent) | http://localhost:8889  | `profile-demo-app2` — run the checkout pipeline |
 | Pyroscope   | http://localhost:4040            | Native flame-graph UI                   |
 | Grafana     | http://localhost:3000            | Login `admin` / `admin`                 |
 
@@ -22,11 +27,43 @@ Grafana comes pre-provisioned with:
 - the **Pyroscope datasource** (uid `pyroscope`, pointing at `http://pyroscope:4040`), and
 - a **dashboard** "Pyroscope Demo — profile-demo" in the **Pyroscope** folder
   (Dashboards → Pyroscope), with a time-series panel and a flame-graph panel.
-  Use the **Profile type** dropdown to switch between `wall` and `cpu`.
+  Use the **Service** dropdown to switch between `profile-demo` and
+  `profile-demo-app2`, and the **Profile type** dropdown to switch between
+  `wall` and `cpu`.
 
 All ports bind to `0.0.0.0`, so they're reachable from other machines on your
-network (use the host's IP). The demo app uses host port **8888** (8080 was
-already taken on this machine); change it in `docker-compose.yml` if you like.
+network (use the host's IP). The demo apps use host ports **8888** / **8889**
+(8080 was already taken on this machine); change them in `docker-compose.yml`
+if you like.
+
+## Two ways to attach Pyroscope
+
+Both apps profile in WALL mode and ship to the same Pyroscope server; the only
+difference is *how the agent is attached*.
+
+| | `app/` (`profile-demo`) | `app2/` (`profile-demo-app2`) |
+|---|---|---|
+| Method | **SDK** — `PyroscopeAgent.start(...)` in `main()` | **`-javaagent`** — injected at JVM startup |
+| Pyroscope in the code? | Yes (`io.pyroscope:agent` dependency + imports) | **No** — plain app, zero Pyroscope code |
+| Config | `Config.Builder` in Java | `PYROSCOPE_*` env vars |
+| Where set | `app/.../Main.java` | `app2/Dockerfile` + `docker-compose.yml` |
+
+**app2** follows the
+[Grafana "start Pyroscope as javaagent" guide](https://grafana.com/docs/pyroscope/latest/configure-client/language-sdks/java/#start-pyroscope-as-javaagent):
+the agent jar (`io.pyroscope:agent`) is downloaded in the Dockerfile and the
+JVM is started with `-javaagent:/opt/pyroscope.jar`. The agent is configured
+purely through environment variables:
+
+```yaml
+PYROSCOPE_APPLICATION_NAME=profile-demo-app2
+PYROSCOPE_SERVER_ADDRESS=http://pyroscope:4040
+PYROSCOPE_FORMAT=jfr
+PYROSCOPE_PROFILER_EVENT=wall      # wall-clock so sleeps show up; or itimer/cpu
+PYROSCOPE_PROFILING_ENABLED=true
+```
+
+This is the recommended approach for apps you don't want to modify — no code
+or build changes, just `-javaagent` + env vars.
 
 ## How it works
 
